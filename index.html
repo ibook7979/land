@@ -445,6 +445,41 @@
     .sd-body{padding:12px 12px 18px}
     .sd-foot{padding:10px 14px}
   }
+
+  /* ===== TGAI 자체 홍보 배너 (2026-12-30 land 추가) ===== */
+  :root{--tgai-promo-h:0px}
+  .tgai-promo{position:fixed; left:0; right:0; bottom:0; z-index:850; background:#0b1b31; background:var(--foot-bg,#0b1b31); color:#e9f0f9; border-top:1px solid rgba(255,255,255,.16); box-shadow:0 -10px 24px rgba(2,8,23,.20); font-family:Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",system-ui,-apple-system,sans-serif; font-size:12.5px; line-height:1.45; letter-spacing:-.01em; text-align:left}
+  .tgai-promo[hidden],.tgai-promo.is-closed{display:none !important}
+  .tgai-promo-in{position:relative; display:flex; align-items:center; flex-wrap:wrap; gap:3px 10px; max-width:1180px; margin:0 auto; padding:7px 46px 7px 14px}
+  .tgai-promo-badge{flex:none; display:inline-flex; align-items:center; border-radius:6px; background:linear-gradient(135deg,#2563eb,#0ea5e9); color:#fff; font-weight:800; font-size:11.5px; letter-spacing:.04em; padding:1px 7px}
+  .tgai-promo-copy{flex:none; font-weight:700; color:#fff; white-space:nowrap}
+  .tgai-promo-links{display:inline-flex; align-items:center; flex-wrap:wrap; gap:2px 8px}
+  .tgai-promo-links a{color:#bfdbfe; font-weight:700; text-decoration:none; border-bottom:1px solid rgba(191,219,254,.4); white-space:nowrap}
+  .tgai-promo-links a:hover{color:#fff; border-bottom-color:#fff}
+  .tgai-promo-sep{color:rgba(255,255,255,.35)}
+  .tgai-promo-tel{color:#cbd5e1; font-weight:700; text-decoration:none; white-space:nowrap}
+  .tgai-promo-tel b{color:#fff; font-weight:800}
+  .tgai-promo-tel:hover b{text-decoration:underline}
+  .tgai-promo-close{position:absolute; right:6px; top:50%; transform:translateY(-50%); width:34px; height:34px; padding:0; margin:0; border:0; border-radius:10px; background:transparent; color:#cbd5e1; font-size:20px; line-height:1; display:grid; place-items:center; cursor:pointer}
+  .tgai-promo-close:hover{color:#fff; background:rgba(255,255,255,.14)}
+  .tgai-promo-close:focus-visible{outline:2px solid #93c5fd; outline-offset:2px}
+  @media (max-width:600px){
+    .tgai-promo{font-size:11px}
+    .tgai-promo-in{gap:2px 6px; padding:5px 42px 5px 10px}
+    .tgai-promo-links{gap:2px 6px}
+    .tgai-promo-copy{white-space:normal}
+    .tgai-promo-tel.is-edu{display:none}
+  }
+  @media print{.tgai-promo{display:none !important}}
+  html body{padding-bottom:calc(36px + var(--tgai-promo-h,0px))}
+  .ai-assistant{bottom:calc(16px + var(--tgai-promo-h,0px))}
+  .toast{bottom:calc(22px + var(--tgai-promo-h,0px))}
+  @media (max-width:480px){
+    html body{padding-bottom:calc(24px + var(--tgai-promo-h,0px))}
+    .ai-assistant{bottom:calc(12px + var(--tgai-promo-h,0px))}
+    .ai-panel{bottom:calc(10px + var(--tgai-promo-h,0px)); height:min(72vh, calc(100vh - 20px - var(--tgai-promo-h,0px))); height:min(72dvh, 560px, calc(100dvh - 20px - var(--tgai-promo-h,0px)))}
+  }
+
 </style>
 </head>
 <body id="top">
@@ -827,6 +862,8 @@
     <div class="foot-info">
       <p>경기도 광주시 초월읍 경충대로 1128-13 A동 101호</p>
       <p>
+        <a href="tel:050714124181">0507-1412-4181</a>
+        <span class="sep">·</span>
         <a href="https://pf.kakao.com/_snQNX" target="_blank" rel="noopener noreferrer">카카오톡 채널</a>
         <span class="sep">·</span>
         <a href="mailto:tgai8080@gmail.com">tgai8080@gmail.com</a>
@@ -2100,6 +2137,52 @@
   renderSavedStrip();
   initVoiceInputs();
   initAiAssistant();
+})();
+</script>
+
+<!-- ================= TGAI 자체 홍보 배너 (2026-12-30) ================= -->
+<aside class="tgai-promo" id="tgaiPromo" role="complementary" aria-label="TGAI 자체 홍보 배너">
+  <div class="tgai-promo-in">
+    <span class="tgai-promo-badge">TGAI</span>
+    <span class="tgai-promo-copy">AI·로봇 교육 · 스마트농업 · 업무 자동화</span>
+    <span class="tgai-promo-links">
+      <a href="https://tgaitech.com" target="_blank" rel="noopener noreferrer">tgaitech.com</a>
+      <span class="tgai-promo-sep" aria-hidden="true">·</span>
+      <a href="https://edu.tgaitech.com" target="_blank" rel="noopener noreferrer">edu.tgaitech.com</a>
+      <span class="tgai-promo-sep" aria-hidden="true">·</span>
+      <a href="https://tgaitech.cafe24.com" target="_blank" rel="noopener noreferrer">공식몰</a>
+    </span>
+    <a class="tgai-promo-tel" href="tel:050714124181">문의 <b>0507-1412-4181</b></a>
+    <a class="tgai-promo-tel is-edu" href="tel:050714174181">교육·몰 <b>0507-1417-4181</b></a>
+    <button type="button" class="tgai-promo-close" id="tgaiPromoClose" aria-label="TGAI 홍보 배너 닫기" title="홍보 배너 닫기">×</button>
+  </div>
+</aside>
+<script>
+(function () {
+  var el = document.getElementById('tgaiPromo');
+  if (!el) return;
+  var root = document.documentElement;
+  var closeBtn = document.getElementById('tgaiPromoClose');
+  var closed = false;
+  function sync() {
+    var h = (closed || el.hidden) ? 0 : el.offsetHeight;
+    root.style.setProperty('--tgai-promo-h', h + 'px');
+  }
+  if (closeBtn) {
+    closeBtn.addEventListener('click', function () {
+      closed = true;
+      el.hidden = true;
+      el.classList.add('is-closed');
+      sync();
+    });
+  }
+  window.addEventListener('resize', sync);
+  window.addEventListener('load', sync);
+  sync();
+  if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+    document.fonts.ready.then(sync).catch(function () {});
+  }
+  if (window.requestAnimationFrame) requestAnimationFrame(sync);
 })();
 </script>
 </body>
