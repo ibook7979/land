@@ -266,6 +266,7 @@
   .result-actions .btn{flex:1 1 190px}
   .result-hint{margin-top:10px; font-size:12.5px; line-height:1.55; color:var(--muted)}
   .local-note{margin-top:8px; font-size:12.5px; line-height:1.55; color:var(--green-700); font-weight:600}
+  .local-note.is-error{color:var(--red)}
 
   /* aside summary */
   .side-card{position:sticky; top:calc(var(--header-h) + 14px); background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:20px; box-shadow:var(--shadow)}
@@ -1422,7 +1423,10 @@
   }
 
   /* ---------- 결과 표시 ---------- */
-  function onGenerate(e) {
+  var LEDGER_WEBHOOK_URL = 'https://161.33.21.44.sslip.io/webhook/tgai-ledger-intake';
+  var LEDGER_CONTACT_PHONE = '0507-1412-4181';
+
+  async function onGenerate(e) {
     if (e) e.preventDefault();
     if (!form) return;
 
@@ -1445,13 +1449,6 @@
     data.createdText = formatKST(now);
     var summary = buildSummary(data);
     lastSummary = summary;
-    /* TGAI 원장 접수 연결 (2026-12-25): 신청을 n8n 원장 접수 자동화로 전송 */
-    try {
-      fetch('https://161.33.21.44.sslip.io/webhook/tgai-ledger-intake', {
-        method: 'POST', headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ '제목': '[부동산 land 신청] ' + data.product.name + ' - ' + data.address, '내용': summary, '담당': '송비서', '출처': 'land.tgaitech.com' })
-      }).catch(function(){});
-    } catch (e) {}
 
     var pre = $('summaryText');
     if (pre) pre.textContent = summary;
@@ -1476,14 +1473,13 @@
       summary: summary
     };
     var saved = saveApplication(record);
+    renderSavedStrip();
 
     var savedNote = $('savedNote');
     if (savedNote) {
-      savedNote.textContent = saved
-        ? '신청 내용이 TGAI 접수 원장으로 전송됐고, 최근 신청 내역이 이 브라우저에도 임시 저장되었습니다. (' + data.createdText + ')'
-        : '브라우저 저장이 제한되어 이번 화면에만 표시됩니다. 위 문구를 꼭 복사해 보내 주세요.';
+      savedNote.classList.remove('is-error');
+      savedNote.textContent = 'TGAI 접수 원장으로 전송 중입니다…';
     }
-    renderSavedStrip();
 
     var panel = $('resultPanel');
     if (panel) panel.hidden = false;
@@ -1494,6 +1490,54 @@
     }
     if (panel && typeof panel.scrollIntoView === 'function') {
       panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    /* TGAI 원장 접수 연결 (2026-12-30): n8n 원장 접수 웹훅 응답을 확인해 성공/실패를 정확히 표시 */
+    var submitBtn = $('submitBtn');
+    if (submitBtn) submitBtn.disabled = true;
+
+    var ok = false;
+    var receiptNo = '';
+    var failReason = '';
+    try {
+      var res = await fetch(LEDGER_WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          '제목': '[부동산 land 신청] ' + data.product.name + ' - ' + data.address,
+          '내용': summary,
+          '담당': '송비서',
+          '기한': '',
+          '출처': 'land.tgaitech.com'
+        })
+      });
+      var resultData = null;
+      try { resultData = await res.json(); } catch (parseErr) {}
+      if (!res.ok) {
+        failReason = '서버 응답 오류 HTTP ' + res.status;
+      } else if (resultData && resultData.ok === false) {
+        failReason = '접수 처리 거부';
+      } else {
+        ok = true;
+        receiptNo = (resultData && resultData['접수번호']) ? String(resultData['접수번호']).replace(/[^A-Za-z0-9_-]/g, '') : '';
+      }
+    } catch (err) {
+      failReason = '네트워크 오류';
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
+
+    if (savedNote) {
+      if (ok) {
+        savedNote.classList.remove('is-error');
+        savedNote.textContent = '신청 내용이 TGAI 접수 원장으로 접수됐습니다.'
+          + (receiptNo ? ' (접수번호: ' + receiptNo + ')' : '')
+          + ' · ' + data.createdText
+          + (saved ? ' · 최근 신청 내역이 이 브라우저에도 임시 저장되었습니다.' : ' · 브라우저 저장이 제한되어 이번 화면에만 표시됩니다.');
+      } else {
+        savedNote.classList.add('is-error');
+        savedNote.textContent = '접수 전송에 실패했습니다(' + (failReason || '응답 없음') + '). 잠시 후 「신청서 문구 만들기」를 다시 눌러 재시도하거나, 전화 ' + LEDGER_CONTACT_PHONE + ' 또는 카카오톡 채널·이메일(tgai8080@gmail.com)로 위 문구를 보내 주세요.';
+      }
     }
   }
 
